@@ -1,4 +1,4 @@
-.PHONY: help setup test demo bench paper clean
+.PHONY: help setup test demo bench clean
 
 help:
 	@echo "DocForge Document Intelligence Commands:"
@@ -6,7 +6,6 @@ help:
 	@echo "  make test      Run unit and pipeline test suite"
 	@echo "  make demo      Launch Streamlit HITL clinician review queue"
 	@echo "  make bench     Run extraction accuracy & Platt calibration benchmark"
-	@echo "  make paper     Compile LaTeX research technical report with tectonic"
 
 setup:
 	uv pip install -e ".[dev]"
@@ -19,9 +18,6 @@ demo:
 
 bench:
 	python3 -m docforge.eval.run_benchmark
-
-paper:
-	cd paper && tectonic docforge_architecture_paper.tex
 
 clean:
 	rm -rf .pytest_cache manifests/ output/ target/
