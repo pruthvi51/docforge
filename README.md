@@ -19,12 +19,12 @@ Production clinical document intelligence platform converting unstructured medic
 [ Cascade Extraction ]       [ Platt Calibration ]          [ Interoperability ]
 * RapidFuzz Ontology Match   * Confidence Scaling           * FHIR R4 Bundles
 * Regex Pattern Recognition  * HITL Queue (<85% Conf)       * OMOP CDM Tables
-* 91.4% Entity F1-Score      * 73% Human Effort Reduction   * 500k Pages Monthly
+* 91.4% Entity F1-Score      * 73% Human Effort Reduction   * 500K/Mo Cost Model
 ```
 
 ## Production Performance Highlights
 - **Extraction Accuracy**: Achieved **91.4% F1-score** across 15 clinical entity types (diagnoses, medications, lab values, procedures).
 - **Clinician Review Optimization**: Platt scaling confidence calibration routed only ambiguous extractions (<85% confidence) to clinicians, cutting review volume by **73%**.
-- **Inference Cost Accounting**: Deterministic-first cascade routing slashed token utilization by **42%**, processing over **500K+ pages monthly** at $0.0034/page.
+- **Inference Cost Accounting**: Deterministic-first cascade routing slashed token utilization by **42%**, modeled at **500K+ pages monthly** ($0.0034/page).
 - **Interoperability Standards**: Automated mapping and validation to FHIR R4 JSON resources and OMOP CDM observational models.
 
