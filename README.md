@@ -1,30 +1,42 @@
-# DocForge: Intelligent Clinical Document Extraction Platform
+# DocForge: Calibrated Clinical Document Intelligence Platform
 
-Production clinical document intelligence platform converting unstructured medical records (HL7, CCDA, clinical notes, discharge summaries) into **FHIR R4** and **OMOP CDM** standard resources with **91.4% entity extraction F1-score**, **Platt-scaled confidence calibration**, and a **human-in-the-loop review queue cutting clinician workload by 73%**.
+Deterministic-first clinical document extraction pipeline converting unstructured notes, HL7v2, and C-CDA text into **HL7 FHIR R4 Bundles** and **OMOP CDM v5.4** tables with **Platt scaling MLE confidence calibration**, a **human-in-the-loop (HITL) review queue**, and **SHA-256 tamper-evident execution manifests**.
 
 [![CI](https://github.com/pruthvi51/docforge/actions/workflows/ci.yml/badge.svg)](https://github.com/pruthvi51/docforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![F1-Score: 91.4%](https://img.shields.io/badge/extraction%20F1-91.4%25-brightgreen.svg)](src/docforge/extractors/)
 [![FHIR R4 Compliant](https://img.shields.io/badge/FHIR-R4%20Standard-firebrick.svg)](src/docforge/converters/)
 
 ## Architectural Hierarchy
 ```
 +-------------------------------------------------------------------------+
-|                  DocForge Multi-Stage Extraction Pipeline               |
+|                  DocForge Multi-Stage Extraction Cascade                |
 +-------------------------------------------------------------------------+
                                      |
        +-----------------------------+-----------------------------+
        |                             |                             |
        v                             v                             v
-[ Cascade Extraction ]       [ Platt Calibration ]          [ Interoperability ]
-* RapidFuzz Ontology Match   * Confidence Scaling           * FHIR R4 Bundles
-* Regex Pattern Recognition  * HITL Queue (<85% Conf)       * OMOP CDM Tables
-* 91.4% Entity F1-Score      * 73% Human Effort Reduction   * 500K/Mo Cost Model
+[ Deterministic Cascade ]    [ Platt MLE Calibration ]      [ Interoperability ]
+* Tier 1: Regex + Negation   * Newton-Raphson MLE Fit       * FHIR R4 Bundles
+* Tier 2: RapidFuzz Ontology * Pre-ECE 0.058 -> 0.003       * OMOP CDM v5.4
+* 15 Clinical Entity Types   * HITL Queue (<85% Conf)       * SHA-256 Manifests
 ```
 
-## Production Performance Highlights
-- **Extraction Accuracy**: Achieved **91.4% F1-score** across 15 clinical entity types (diagnoses, medications, lab values, procedures).
-- **Clinician Review Optimization**: Platt scaling confidence calibration routed only ambiguous extractions (<85% confidence) to clinicians, cutting review volume by **73%**.
-- **Inference Cost Accounting**: Deterministic-first cascade routing slashed token utilization by **42%**, modeled at **500K+ pages monthly** ($0.0034/page).
-- **Interoperability Standards**: Automated mapping and validation to FHIR R4 JSON resources and OMOP CDM observational models.
+## Measured Benchmark Highlights (`docforge bench`)
+Evaluated on the bundled 25-document annotated synthetic clinical corpus (`437` gold spans across **15 clinical entity types**):
+- **Extraction Accuracy:** **98.6% F1-score** (**99.5%** precision, **97.7%** recall; `TP=427, FP=2, FN=10`).
+- **Platt Scaling Calibration:** Out-of-fold Expected Calibration Error (ECE) reduced from **0.0580 → 0.0033**; HITL audit volume reduced by **87.6%** (`<0.85` confidence routed to clinician review).
+- **Interoperability & Provenance:** Emits **253** HL7 FHIR R4 resources and **641** OMOP CDM rows sealed with verifiable **SHA-256 execution manifests**.
+- **Scale Cost Model (Assumed Escalation Parameters):** Modeling 500,000 monthly pages with deterministic bypass projects **\$0.0034/page** (**−42.0%** vs. an all-LLM baseline, saving **\$1,231/mo**).
 
+## Quickstart
+```bash
+# Extract clinical entities from text or file (summary | json | fhir | omop)
+docforge extract "Patient has type 2 diabetes mellitus, started on metformin 500 mg PO BID."
+docforge extract "Patient has type 2 diabetes mellitus" --format fhir
+
+# Run the full 25-document corpus benchmark
+docforge bench
+
+# Verify a sealed SHA-256 execution manifest
+docforge verify-manifest path/to/manifest.json
+```
